@@ -6,3 +6,6 @@
 
 # Test Umgebung
 Playground/
+
+# Enthält persönliche, lokale Ordnerstruktur
+core/src/main/resources/cache.json
