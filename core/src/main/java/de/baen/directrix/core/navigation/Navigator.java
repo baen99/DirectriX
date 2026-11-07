@@ -17,7 +17,15 @@ public class Navigator {
         this.cacheWrapper = cacheWrapper;
     }
 
-    public String findPathToDirectory(String dirName) {
+    /**
+     * 
+     * @param dirName
+     * @param ambiguityResolver optionales Argument zum Auflösen von Uneindeutigkeit.
+     *  Gibt an, der wievielte der möglichen Pfade gewählt
+     *  werden soll. Muss noch als Integer geparst werden.
+     * @return Eindeutigen, vollständigen Pfad zum Zielordner als String.
+     */
+    public String findPathToDirectory(String dirName, String ambiguityResolver) {
         Map<String, List<String>> cache = cacheWrapper.loadCache();
         List<String> targetPathList = cache.get(dirName);
         // Pfad nicht vorhanden
@@ -26,6 +34,14 @@ public class Navigator {
         }
         // Ambiguität
         if (targetPathList.size() > 1) {
+            if (ambiguityResolver != null) {
+                Integer ambiguouslistIndex = Integer.parseInt(ambiguityResolver);
+                if (ambiguouslistIndex > targetPathList.size()) {
+                    String errorMessage = String.format("Gewählter Pfad ungültig! Wähle eine Zahl zwischen 1 und %d", targetPathList.size());
+                    throw new AmbiguousPathException(errorMessage);
+                }
+            }
+
             String errorMessage = String.format("Pfad zu Ordner %s nicht eindeutig zuordenbar!", dirName);
             throw new AmbiguousPathException(errorMessage, targetPathList);
         }

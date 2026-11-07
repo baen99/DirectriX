@@ -13,6 +13,11 @@ public class Main {
      */
     public static void main(String[] args) {
 
+        for (String string : args) {
+            System.err.println(string);
+        }
+        
+        /*
         CacheWrapper cacheWrapper = new CacheWrapper();
         Navigator navigator = new Navigator(cacheWrapper);
         
@@ -34,6 +39,7 @@ public class Main {
             //}
             System.exit(1);
         }
+         */
 
         
     }
