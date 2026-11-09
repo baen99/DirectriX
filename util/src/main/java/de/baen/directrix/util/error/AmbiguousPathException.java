@@ -1,4 +1,4 @@
-package de.baen.directrix.util;
+package de.baen.directrix.util.error;
 
 import java.util.List;
 

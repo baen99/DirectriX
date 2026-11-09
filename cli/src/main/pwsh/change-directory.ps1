@@ -20,7 +20,7 @@ function dirx {
         [string[]]$arguments
     )
 
-    $target = & java -jar $pathToJar $subcommand @arguments #2>&1 # redirect stderr to stdout
+    $target = & java -jar $pathToJar $subcommand @arguments 2>&1 # redirect stderr to stdout
 
     if ($LASTEXITCODE -ne 0) {
         Write-Host ($target -join [Environment]::NewLine) -ForegroundColor Red

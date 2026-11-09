@@ -1,4 +1,4 @@
-package de.baen.directrix.util;
+package de.baen.directrix.util.error;
 
 public abstract class AbstractDirectrixException extends RuntimeException {
 
