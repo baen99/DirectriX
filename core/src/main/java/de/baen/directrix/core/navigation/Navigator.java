@@ -21,8 +21,7 @@ public class Navigator {
      * 
      * @param dirName
      * @param ambiguousListIndex optionales Argument zum Auflösen von Uneindeutigkeit.
-     *  Gibt an, der wievielte der möglichen Pfade gewählt
-     *  werden soll. Muss noch als Integer geparst werden.
+     *  Gibt an, der wievielte der möglichen Pfade gewählt werden soll.
      * @return Eindeutigen, vollständigen Pfad zum Zielordner als String.
      */
     public String findPathToDirectory(String dirName, Integer ambiguousListIndex) {
