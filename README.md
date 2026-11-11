@@ -20,7 +20,7 @@ The map has directory names as keys and lists of absolute paths as values. For e
                "C:\Coding Projekte\Express cd\Playground\A\A"]
 ```
 
-Keeping a list for each name allows the index to represent duplicate folder names rather than silently choosing one. The scan starts at `C:\` but only visits the configured top-level locations (`C:\Users`, `C:\Coding Projekte`, `C:\Program Files`, `C:\Program Files (x86)`, and `C:\Python312`). Hidden directories are skipped.
+Keeping a list for each name allows the index to represent duplicate folder names rather than silently choosing one. The scan starts at `C:\`. Hidden directories are skipped.
 
 This map is currently an in-memory index, not a persistent cache: the loader and saver are not implemented, so each `dirx` invocation rebuilds the map by scanning the directories which is very consuming at the moment and will be fixed with the release of version 2.0.
 
