@@ -26,7 +26,7 @@ public class Main {
             parser.validateArguments();
             option = parser.parseArguments();
         }
-        catch (ArgumentParsingException e) {
+        catch (RuntimeException e) {
             System.err.println(e.getMessage());
             System.exit(1);
         }
