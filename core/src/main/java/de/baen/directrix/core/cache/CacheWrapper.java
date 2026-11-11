@@ -34,7 +34,7 @@ public class CacheWrapper {
      * @return Map mit Ordnernamen und deren absoluten Pfaden.
      */
     public Map<String, List<String>> addChildrenToMapRecursively(Path dir) {
-        try (Stream<Path> children = Files.list(dir)) {
+        try (Stream<Path> children = listChildren(dir)) {
 
             List<Path> childrenList;
             childrenList = children
@@ -67,6 +67,17 @@ public class CacheWrapper {
             return Map.of();
         }
            
+    }
+
+    /**
+     * In package-private Methode ausgelagert, um in Tests injectable zu sein und so
+     * den Fall einer IOException deterministisch abdecken zu können.
+     * @param dir
+     * @return
+     * @throws IOException wenn dir vom System nicht gelesen werden konnte.
+     */
+    Stream<Path> listChildren(Path dir) throws IOException {
+        return Files.list(dir);
     }
 
     /**
