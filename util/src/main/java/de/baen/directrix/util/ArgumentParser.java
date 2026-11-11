@@ -13,7 +13,7 @@ public class ArgumentParser {
     }
 
     public void validateArguments() {
-        if (args == null || args.length == 0) {
+        if (args == null || args.length == 0 || args.length > 3) {
             throw new ArgumentParsingException("Benötige Aufruf der Form: dirx <subcommand> [option] [argument]");
         }
     }
@@ -24,7 +24,7 @@ public class ArgumentParser {
      * Responsibilities des {@link ArgumentParser}s und {@link Navigator}s logisch voneinander 
      * getrennt und nur ein übergeordneter Aufrufer kann sie miteinander verknüpfen.
      * @return Konkrete Subklasse von {@link AbstractOption}, welche die ermittelte
-     * Option beschreibt.
+     * Option beschreibt. null falls keine optionalen Argumente übergeben wurden.
      */
     public AbstractOption parseArguments() {
         if (args.length == 1) {

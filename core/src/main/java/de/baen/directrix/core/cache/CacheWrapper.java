@@ -22,17 +22,6 @@ public class CacheWrapper {
     private CacheSaver<Map<String, List<String>>> cacheSaver = new CacheSaver<>();
     public static final String ROOT_DIRECTORY = "C:\\";
     public static final String TEST_ROOT_DIRECTORY = "C:\\Coding Projekte\\Express cd\\Playground\\A";
-    /**
-     * Nur bestimmte, hardcodierte Ordner unter C: erlauben,
-     * da spezielle Windows-Ordner Probleme beim Scannen machen.
-     */
-    private static final Path[] ALLOWED_FOLDERS_UNDER_C = {
-        Path.of("C:\\Users"),
-        Path.of("C:\\Coding Projekte"),
-        Path.of("C:\\Program Files"),
-        Path.of("C:\\Program Files (x86)"),
-        Path.of("C:\\Python312")
-    };
     private static final String PERSISTED_CACHE_MAP = "C:\\Coding Projekte\\Express cd\\core\\src\\main\\resources\\cache.json";
     static final ObjectMapper MAPPER = new ObjectMapper();
 
@@ -48,15 +37,10 @@ public class CacheWrapper {
         try (Stream<Path> children = Files.list(dir)) {
 
             List<Path> childrenList;
-            if (dir.equals(Path.of(ROOT_DIRECTORY))) {
-                // Sonderfall am Anfang: filtere nur bestimmte Ordner unter C: heraus
-                childrenList = List.of(ALLOWED_FOLDERS_UNDER_C);
-            } else {
-                childrenList = children
+            childrenList = children
                 .filter(Files::isDirectory)
                 .filter(CacheWrapper::isVisible)
                 .toList();
-            }
             
 
             Path fileName = dir.getFileName();
