@@ -1,13 +1,15 @@
 package de.baen.directrix.core.cache;
 
-import java.util.Map;
-import java.util.stream.Stream;
-import java.util.ArrayList;
-import java.util.HashMap;
-import java.util.List;
 import java.io.IOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
+import java.util.ArrayList;
+import java.util.HashMap;
+import java.util.List;
+import java.util.Map;
+import java.util.stream.Stream;
+
+import tools.jackson.databind.ObjectMapper;
 
 /**
  * 
@@ -15,26 +17,13 @@ import java.nio.file.Path;
  */
 public class CacheWrapper {
 
-    public Map<String, List<String>> cache;
-    private CacheLoader cacheLoader = new CacheLoader();
-    private CacheSaver cacheSaver = new CacheSaver();
+    private Map<String, List<String>> cache;
+    private CacheLoader<Map<String, List<String>>> cacheLoader = new CacheLoader<>();
+    private CacheSaver<Map<String, List<String>>> cacheSaver = new CacheSaver<>();
     public static final String ROOT_DIRECTORY = "C:\\";
     public static final String TEST_ROOT_DIRECTORY = "C:\\Coding Projekte\\Express cd\\Playground\\A";
-    /**
-     * Nur bestimmte, hardcodierte Ordner unter C: erlauben,
-     * da spezielle Windows-Ordner Probleme beim Scannen machen.
-     */
-    private static final Path[] ALLOWED_FOLDERS_UNDER_C = {
-        Path.of("C:\\Users"),
-        Path.of("C:\\Coding Projekte"),
-        Path.of("C:\\Program Files"),
-        Path.of("C:\\Program Files (x86)"),
-        Path.of("C:\\Python312")
-    };
-
-    public String getString() {
-        return "Yoo wtf";
-    }
+    private static final String PERSISTED_CACHE_MAP = "C:\\Coding Projekte\\Express cd\\core\\src\\main\\resources\\cache.json";
+    static final ObjectMapper MAPPER = new ObjectMapper();
 
     
 
@@ -45,18 +34,13 @@ public class CacheWrapper {
      * @return Map mit Ordnernamen und deren absoluten Pfaden.
      */
     public Map<String, List<String>> addChildrenToMapRecursively(Path dir) {
-        try (Stream<Path> children = Files.list(dir)) {
+        try (Stream<Path> children = listChildren(dir)) {
 
             List<Path> childrenList;
-            if (dir.equals(Path.of(ROOT_DIRECTORY))) {
-                // Sonderfall am Anfang: filtere nur bestimmte Ordner unter C: heraus
-                childrenList = List.of(ALLOWED_FOLDERS_UNDER_C);
-            } else {
-                childrenList = children
+            childrenList = children
                 .filter(Files::isDirectory)
                 .filter(CacheWrapper::isVisible)
                 .toList();
-            }
             
 
             Path fileName = dir.getFileName();
@@ -86,6 +70,17 @@ public class CacheWrapper {
     }
 
     /**
+     * In package-private Methode ausgelagert, um in Tests injectable zu sein und so
+     * den Fall einer IOException deterministisch abdecken zu können.
+     * @param dir
+     * @return
+     * @throws IOException wenn dir vom System nicht gelesen werden konnte.
+     */
+    Stream<Path> listChildren(Path dir) throws IOException {
+        return Files.list(dir);
+    }
+
+    /**
      * Fügt eine Liste von Unterordnern mit deren Pfaden der bestehenden Gesamtmap hinzu.
      * @param directoryMap
      * @param childrenMap
@@ -110,12 +105,12 @@ public class CacheWrapper {
     }
 
     public Map<String, List<String>> loadCache() {
-        cache = cacheLoader.load();
+        cache = cacheLoader.load(Path.of(PERSISTED_CACHE_MAP));
 
         // kein Cache vorhanden, create new one
         if (cache == null || cache.isEmpty()) {
-            cache = new HashMap<>();
             cache = addChildrenToMapRecursively(Path.of(ROOT_DIRECTORY));
+            //System.out.println("Cache neu eingelesen!");
         }
 
         return cache;
@@ -123,12 +118,12 @@ public class CacheWrapper {
 
 
     public void saveCache() {
-        cacheSaver.save();
+        cacheSaver.save(Path.of(PERSISTED_CACHE_MAP), cache);
     }
 
 
     public void updateCache() {
-
+        // FUTURE mit Version 2.2
     }
 
 

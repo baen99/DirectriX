@@ -1,4 +1,4 @@
-package de.baen.directrix.util;
+package de.baen.directrix.util.error;
 
 import java.util.List;
 
@@ -8,7 +8,16 @@ public class AmbiguousPathException extends AbstractDirectrixException {
 
     public AmbiguousPathException(String message, List<String> paths) {
         super(message);
-        this.paths = paths;
+        if (paths != null) {
+            this.paths = paths;
+        } else {
+            this.paths = List.of(); // leere Liste, um NPE zu verhindern
+        }
+        
+    }
+
+    public AmbiguousPathException(String message) {
+        this(message, null);
     }
 
     public List<String> getPaths() {
