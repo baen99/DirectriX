@@ -2,6 +2,7 @@ package de.baen.directrix.util;
 
 import de.baen.directrix.util.error.ArgumentParsingException;
 import de.baen.directrix.util.option.AbstractOption;
+import de.baen.directrix.util.option.NearestNeighbourOption;
 import de.baen.directrix.util.option.ResolveAmbiguityOption;
 
 public class ArgumentParser {
@@ -12,9 +13,27 @@ public class ArgumentParser {
         this.args = args;
     }
 
+    /**
+     * Momentan werden nur Aufrufe der reinen Form {@code dirx <subcommand> [option] [argument]} unterstützt.
+     * D.h. mindestens 1 Parameter (subcommand), höchstens 3 (optionale Parameter). Es lassen sich 
+     * im Moment noch nicht mehr als 1 subcommand oder option miteinander kombinieren.
+     */
     public void validateArguments() {
         if (args == null || args.length == 0 || args.length > 3) {
             throw new ArgumentParsingException("Benötige Aufruf der Form: dirx <subcommand> [option] [argument]");
+        }
+        if (args[0].startsWith("-")) {
+            throw new ArgumentParsingException("Erster Parameter darf keine Option sein!");
+        }
+        if (args.length >= 2) {
+            if (!args[1].startsWith("-")) {
+                throw new ArgumentParsingException("Zweiter Parameter muss eine Option sein!");
+            }
+            if (args.length == 3) {
+                if (args[2].startsWith("-")) {
+                    throw new ArgumentParsingException("Dritter Parameter darf keine Option sein!");
+                }
+            }
         }
     }
 
@@ -39,8 +58,7 @@ public class ArgumentParser {
                 break;
             case "-nn":
             case "--nearest-neighbour":
-                // FUTURE Version 2.1
-                option = null;
+                option = createNearestNeighbourOption();
                 break;
             default:
                 String errorMessage = String.format("Bitte eine der unterstützten Optionen verwenden:"+
@@ -51,8 +69,19 @@ public class ArgumentParser {
         return option;
     }
 
+    private AbstractOption createNearestNeighbourOption() {
+        if (args.length != 3) {
+            throw new ArgumentParsingException("Option --nearest-neighbour nimmt kein weiteres Argument entgegen!");
+        }
+        if (args[2] == null || args[2].isBlank()) {
+            throw new ArgumentParsingException("Fehler beim Übermitteln des aktuellen Pfades des Powershell-Aufrufers!");
+        }
+        return new NearestNeighbourOption(args[2]);
+    }
+
     private AbstractOption createResolveAmbiguityOption() {
-        if (args.length == 2) {
+        if (args.length <= 2) {
+            // kein Argument mit übergeben
             throw new ArgumentParsingException("Bitte eine Zahl als Argument für --resolve-ambiguity angeben!");
         }
         Integer parsedIntegerArgument = Integer.parseInt(args[2]);

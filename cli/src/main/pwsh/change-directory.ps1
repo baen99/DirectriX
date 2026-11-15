@@ -20,7 +20,14 @@ function dirx {
         [string[]]$arguments
     )
 
-    $target = & java -jar $pathToJar $subcommand @arguments 2>&1 # redirect stderr to stdout
+    $javaArguments = if ($arguments -contains '--nearest-neighbour' -or $arguments -contains '-nn') {
+        $arguments + (Get-Location).Path
+    }
+    else {
+        $arguments
+    }
+
+    $target = & java -jar $pathToJar $subcommand @javaArguments 2>&1 # redirect stderr to stdout
 
     if ($LASTEXITCODE -ne 0) {
         Write-Host ($target -join [Environment]::NewLine) -ForegroundColor Red
