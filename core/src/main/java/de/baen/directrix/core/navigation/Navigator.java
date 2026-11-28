@@ -4,6 +4,7 @@ import java.util.List;
 import java.util.Map;
 
 import de.baen.directrix.core.cache.CacheWrapper;
+import de.baen.directrix.util.Metric;
 import de.baen.directrix.util.error.AmbiguousPathException;
 
 /**
@@ -12,9 +13,32 @@ import de.baen.directrix.util.error.AmbiguousPathException;
 public class Navigator {
 
     private CacheWrapper cacheWrapper;
+    private Map<String, List<String>> cache;
+    private List<String> targetPathList;
 
     public Navigator(CacheWrapper cacheWrapper) {
         this.cacheWrapper = cacheWrapper;
+    }
+
+    private void initializeAndValidateExistence(String dirName) {
+        cache = cacheWrapper.loadCache();
+        targetPathList = cache.get(dirName);
+        // Pfad nicht vorhanden
+        if (targetPathList == null || targetPathList.isEmpty()) {
+            throw new IllegalArgumentException(String.format("Keinen Pfad zu Ordner %s gefunden!", dirName));
+        }
+    }
+
+    public String findPathToNearestDirectory(String dirName, String currentPath) {
+        initializeAndValidateExistence(dirName);
+
+        // Ambiguität
+        if (targetPathList.size() > 1) {
+            return Metric.sortPathList(targetPathList, currentPath).getFirst();
+        }
+
+        // Happy Case
+        return targetPathList.getFirst();
     }
 
     /**
@@ -25,12 +49,8 @@ public class Navigator {
      * @return Eindeutigen, vollständigen Pfad zum Zielordner als String.
      */
     public String findPathToDirectory(String dirName, Integer ambiguousListIndex) {
-        Map<String, List<String>> cache = cacheWrapper.loadCache();
-        List<String> targetPathList = cache.get(dirName);
-        // Pfad nicht vorhanden
-        if (targetPathList == null || targetPathList.isEmpty()) {
-            throw new IllegalArgumentException(String.format("Keinen Pfad zu Ordner %s gefunden!", dirName));
-        }
+        initializeAndValidateExistence(dirName);
+
         // Ambiguität
         if (targetPathList.size() > 1) {
             if (ambiguousListIndex == null) {
@@ -51,12 +71,8 @@ public class Navigator {
     }
 
     public String findPathToDirectory(String dirName) {
-        Map<String, List<String>> cache = cacheWrapper.loadCache();
-        List<String> targetPathList = cache.get(dirName);
-        // Pfad nicht vorhanden
-        if (targetPathList == null || targetPathList.isEmpty()) {
-            throw new IllegalArgumentException(String.format("Keinen Pfad zu Ordner %s gefunden!", dirName));
-        }
+        initializeAndValidateExistence(dirName);
+        
         // Ambiguität
         if (targetPathList.size() > 1) {
             String errorMessage = String.format("Pfad zu Ordner %s nicht eindeutig zuordenbar!", dirName);

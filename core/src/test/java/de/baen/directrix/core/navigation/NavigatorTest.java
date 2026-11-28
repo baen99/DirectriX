@@ -3,6 +3,7 @@ package de.baen.directrix.core.navigation;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 
+import java.nio.file.Path;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
@@ -123,6 +124,28 @@ class NavigatorTest {
         // Then
         assertEquals("D:\\backup\\B", path);
 
+    }
+
+    @Test
+    public void findPathToNearestDirectoryReturnsTheClosestAmbiguousPath() {
+        Map<String, List<String>> map = Map.of(
+                "C", List.of("A/C", "A/B/C"));
+        Navigator toTest = new Navigator(new CacheWrapperMock(map));
+
+        String path = toTest.findPathToNearestDirectory("C", "A/B");
+
+        assertEquals(Path.of("A/B/C").toString(), path);
+    }
+
+    @Test
+    public void findPathToNearestDirectoryReturnsTheOnlyMatchingPath() {
+        Map<String, List<String>> map = Map.of(
+                "C", List.of("A/B/C"));
+        Navigator toTest = new Navigator(new CacheWrapperMock(map));
+
+        String path = toTest.findPathToNearestDirectory("C", "A/B");
+
+        assertEquals("A/B/C", path);
     }
 
 

@@ -11,6 +11,7 @@ import org.junit.jupiter.api.Test;
 
 import de.baen.directrix.util.error.ArgumentParsingException;
 import de.baen.directrix.util.option.AbstractOption;
+import de.baen.directrix.util.option.NearestNeighbourOption;
 import de.baen.directrix.util.option.ResolveAmbiguityOption;
 
 public class ArgumentParserTest {
@@ -47,6 +48,37 @@ public class ArgumentParserTest {
     }
 
     @Test
+    public void validateArgumentsRejectsAnOptionAsTheSubcommand() {
+        ArgumentParsingException exception = assertThrows(
+                ArgumentParsingException.class,
+                () -> new ArgumentParser(new String[] {"--nearest-neighbour"})
+                        .validateArguments());
+
+        assertEquals("Erster Parameter darf keine Option sein!", exception.getMessage());
+    }
+
+    @Test
+    public void validateArgumentsRequiresAnOptionAsTheSecondArgument() {
+        ArgumentParsingException exception = assertThrows(
+                ArgumentParsingException.class,
+                () -> new ArgumentParser(new String[] {"projects", "directory"})
+                        .validateArguments());
+
+        assertEquals("Zweiter Parameter muss eine Option sein!", exception.getMessage());
+    }
+
+    @Test
+    public void validateArgumentsRejectsAnOptionAsTheThirdArgument() {
+        ArgumentParsingException exception = assertThrows(
+                ArgumentParsingException.class,
+                () -> new ArgumentParser(
+                        new String[] {"projects", "--resolve-ambiguity", "-3"})
+                        .validateArguments());
+
+        assertEquals("Dritter Parameter darf keine Option sein!", exception.getMessage());
+    }
+
+    @Test
     public void parseArgumentsReturnsNullWhenNoOptionIsGiven() {
         // Given
         String[] args = new String[] {"projects"};
@@ -59,6 +91,8 @@ public class ArgumentParserTest {
         assertNull(option);
     }
 
+    // ------------ Resolve Ambiguity ---------------
+    
     @Test
     public void parsesBothResolveAmbiguityAliases() {
         for (String alias : new String[] {"-ra", "--resolve-ambiguity"}) {
@@ -100,10 +134,44 @@ public class ArgumentParserTest {
         assertTrue(exception.getMessage().contains("--nearest-neighbour"));
     }
 
+    // ------------- Nearest Neighbour -----------------------
+
     @Test
-    public void nearestNeighbourAliasesAreRecognizedWithoutCreatingAnOption() {
+    public void nearestNeighbourAliasesReturnAnOptionWithCurrentPath() {
+        String currentPath = "C:\\projects";
+
         for (String alias : new String[] {"-nn", "--nearest-neighbour"}) {
-            assertNull(new ArgumentParser(new String[] {"projects", alias}).parseArguments());
+            AbstractOption parsed = new ArgumentParser(
+                    new String[] {"projects", alias, currentPath}).parseArguments();
+
+            NearestNeighbourOption option = assertInstanceOf(NearestNeighbourOption.class, parsed);
+            assertEquals(currentPath, option.getCurrentPath());
+        }
+    }
+
+    @Test
+    public void nearestNeighbourOptionRequiresThreeArgs() {
+        ArgumentParsingException exception = assertThrows(
+                ArgumentParsingException.class,
+                () -> new ArgumentParser(
+                        new String[] {"projects", "--nearest-neighbour", "hidden current path", "extra"}).parseArguments());
+
+        assertEquals(
+                "Option --nearest-neighbour nimmt kein weiteres Argument entgegen!",
+                exception.getMessage());
+    }
+
+    @Test
+    public void nearestNeighbourOptionRejectsNullBlankCurrentPath() {
+        for (String currentPath : new String[] {null, " "}) {
+            ArgumentParsingException exception = assertThrows(
+                    ArgumentParsingException.class,
+                    () -> new ArgumentParser(
+                            new String[] {"projects", "--nearest-neighbour", currentPath}).parseArguments());
+
+            assertEquals(
+                    "Fehler beim Übermitteln des aktuellen Pfades des Powershell-Aufrufers!",
+                    exception.getMessage());
         }
     }
 }

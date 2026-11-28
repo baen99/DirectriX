@@ -6,8 +6,8 @@ import de.baen.directrix.core.cache.CacheWrapper;
 import de.baen.directrix.core.navigation.Navigator;
 import de.baen.directrix.util.ArgumentParser;
 import de.baen.directrix.util.error.AmbiguousPathException;
-import de.baen.directrix.util.error.ArgumentParsingException;
 import de.baen.directrix.util.option.AbstractOption;
+import de.baen.directrix.util.option.NearestNeighbourOption;
 import de.baen.directrix.util.option.ResolveAmbiguityOption;
 
 public class Main {
@@ -26,7 +26,7 @@ public class Main {
             parser.validateArguments();
             option = parser.parseArguments();
         }
-        catch (ArgumentParsingException e) {
+        catch (RuntimeException e) { // fängt sowohl ArgumentParsingException als auch UnsupportedOperationException
             System.err.println(e.getMessage());
             System.exit(1);
         }
@@ -37,6 +37,9 @@ public class Main {
             }
             else if (option instanceof ResolveAmbiguityOption resolveAmbiguityOption) {
                 System.out.println(navigator.findPathToDirectory(args[0], resolveAmbiguityOption.getArgument()));
+            }
+            else if (option instanceof NearestNeighbourOption nearestNeighbourOption) {
+                System.out.println(navigator.findPathToNearestDirectory(args[0], nearestNeighbourOption.getCurrentPath()));
             }
             // FUTURE Version 2.2: option instanceof CacheOption
             
