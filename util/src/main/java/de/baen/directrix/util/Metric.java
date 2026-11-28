@@ -15,12 +15,12 @@ public class Metric {
      * elements in their relative path, i.e. the number of
      * traversal steps to navigate from p1 to p2.
      * <p>
-     * Symmetric in its arguments, i.e. {@code measureDistance(p1,p2) = measureDistance(p2,p1)}. TODO to test!
+     * Symmetric in its arguments, i.e. {@code measureDistance(p1,p2) = measureDistance(p2,p1)}.
      * @param p1
      * @param p2
      * @return
      */
-    private static int measureDistance(Path p1, Path p2) {
+    static int measureDistance(Path p1, Path p2) {
         return p1.relativize(p2).getNameCount();
     }
 
@@ -34,7 +34,7 @@ public class Metric {
     *          &gt; 0: p1 liegt tiefer als p2,<br>
     *          = 0: gleiches Level.
      */
-    private static int measureTreelevelDifference(Path p1, Path p2) {
+    static int measureTreelevelDifference(Path p1, Path p2) {
         return p1.getNameCount() - p2.getNameCount();
     }
 
