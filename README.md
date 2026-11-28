@@ -11,8 +11,8 @@
 - ~~Feature: Cache-Map als JSON persistieren~~
 - ~~Release Version 2.0~~
 - ~~Feature: Nearest Neighbour Parameter~~
-- Infra: Java Version anheben
-- Release Version 2.1
+- ~~Infra: Java Version anheben~~
+- ~~Release Version 2.1~~
 - Feature: "cache" Argument (--update, --depth, --dir-name)
 - Release Version 2.2
 - Feature: "--current" Argument (set-root, forward, backward)
