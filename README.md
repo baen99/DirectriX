@@ -10,7 +10,7 @@
 - ~~Feature: Ambiguität durch zusätzlichen Parameter auflösen~~
 - ~~Feature: Cache-Map als JSON persistieren~~
 - ~~Release Version 2.0~~
-- Feature: Nearest Neighbour Parameter
+- ~~Feature: Nearest Neighbour Parameter~~
 - Infra: Java Version anheben
 - Release Version 2.1
 - Feature: "cache" Argument (--update, --depth, --dir-name)
